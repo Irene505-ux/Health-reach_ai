@@ -1,7 +1,11 @@
-import sqlite3
+import os
 from pathlib import Path
+import sqlite3
 
-DB_PATH = Path(__file__).with_name("healthreach.db")
+_local_db = Path(__file__).with_name("healthreach.db")
+_default_db = Path("/tmp/healthreach.db") if os.environ.get("VERCEL") else _local_db
+DB_PATH = Path(os.environ.get("SQLITE_PATH", str(_default_db)))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_connection() -> sqlite3.Connection:
