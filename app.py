@@ -14,11 +14,16 @@ import knowledge_hub  # Registers /knowledge-hub route
 CUSTOM_CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background: linear-gradient(135deg, #e8f6fa 0%, #f4fbfd 48%, #e2f3f6 100%);
     min-height: 100vh;
-    overflow-x: hidden;
 }
 
 .ambient-orb-1 {
@@ -113,6 +118,58 @@ body {
     border-radius: 9999px;
     padding: 5px 12px;
 }
+
+/* Mobile-only adjustments (desktop layout above 768px stays unchanged) */
+@media (max-width: 768px) {
+    .ambient-orb-1,
+    .ambient-orb-2 {
+        width: 220px;
+        height: 220px;
+    }
+
+    .q-page,
+    .nicegui-content {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .glass-card {
+        padding: 18px !important;
+        border-radius: 20px !important;
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+    }
+
+    input, textarea, select, .q-field__native {
+        font-size: 16px !important;
+    }
+
+    .otp-input input {
+        letter-spacing: 0.25em !important;
+        font-size: 1.05rem !important;
+    }
+
+    .ai-message,
+    .chat-bubble,
+    .q-markdown {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        max-width: 100% !important;
+    }
+
+    .mobile-stack {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .mobile-stack > * {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
 """
 
 
@@ -137,19 +194,19 @@ def setup_page_shell() -> None:
     ui.element("div").classes("ambient-orb-1")
     ui.element("div").classes("ambient-orb-2")
 
-    with ui.row().classes("relative z-10 items-center justify-between w-full px-6 py-4"):
-        with ui.row().classes("items-center gap-2.5"):
+    with ui.row().classes("relative z-10 items-center justify-between w-full px-4 sm:px-6 py-3 sm:py-4"):
+        with ui.row().classes("items-center gap-2"):
             with ui.element("div").classes(
                 "w-8 h-8 rounded-lg flex items-center justify-center text-white"
             ).style("background: linear-gradient(135deg, #0d7a83, #095b62); box-shadow: 0 4px 12px rgba(11, 107, 115, 0.28);"):
                 ui.icon("shield", size="17px")
-            ui.label("HealthReach.AI").classes("font-bold text-base tracking-tight text-slate-900")
+            ui.label("HealthReach.AI").classes("font-bold text-sm sm:text-base tracking-tight text-slate-900")
 
-        with ui.row().classes("items-center gap-1.5 px-3 py-1 rounded-full").style(
+        with ui.row().classes("items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full").style(
             "background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.85);"
         ):
             ui.element("div").classes("w-2 h-2 rounded-full bg-emerald-500")
-            ui.label("Clinical Portal v1.0").classes("text-xs font-medium text-slate-600")
+            ui.label("Clinical Portal v1.0").classes("text-[11px] sm:text-xs font-medium text-slate-600")
 
 
 def render_card_top(title: str, subtitle: str) -> None:
@@ -201,8 +258,8 @@ def make_password_field(placeholder: str, extra_classes: str = "w-full mb-4") ->
 def login_page() -> None:
     setup_page_shell()
 
-    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-4 py-6"):
-        with ui.card().classes("glass-card w-full max-w-sm p-7 rounded-3xl"):
+    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-3 sm:px-4 py-4 sm:py-6"):
+        with ui.card().classes("glass-card w-full max-w-sm p-6 sm:p-7 rounded-3xl"):
             render_card_top("Welcome back", "Sign in to access your clinical workspace")
 
             with ui.row().classes("glass-tabs w-full p-1 rounded-xl gap-1 mb-5"):
@@ -282,8 +339,8 @@ def login_page() -> None:
 def signup_page() -> None:
     setup_page_shell()
 
-    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-4 py-6"):
-        with ui.card().classes("glass-card w-full max-w-sm p-7 rounded-3xl"):
+    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-3 sm:px-4 py-4 sm:py-6"):
+        with ui.card().classes("glass-card w-full max-w-sm p-6 sm:p-7 rounded-3xl"):
             render_card_top("Create your account", "Set up your HealthReach.AI clinical profile")
 
             with ui.row().classes("glass-tabs w-full p-1 rounded-xl gap-1 mb-5"):
@@ -297,7 +354,7 @@ def signup_page() -> None:
                     "glass-tab-active flex-1 rounded-lg text-xs font-semibold py-1.5"
                 )
 
-            with ui.row().classes("w-full gap-2.5 mb-3"):
+            with ui.row().classes("w-full gap-2.5 mb-3 mobile-stack"):
                 with ui.column().classes("flex-1 gap-1"):
                     ui.label("First name").classes("text-xs font-semibold text-slate-700")
                     first_name_input = (
@@ -403,8 +460,8 @@ def confirm_password_page(username: str = "") -> None:
 
     available_usernames = db.list_confirmable_usernames(username)
 
-    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-4 py-6"):
-        with ui.card().classes("glass-card w-full max-w-sm p-7 rounded-3xl"):
+    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-3 sm:px-4 py-4 sm:py-6"):
+        with ui.card().classes("glass-card w-full max-w-sm p-6 sm:p-7 rounded-3xl"):
             render_card_top("Confirm your password", "Verify your credentials to finish setup")
 
             ui.label("Selected username").classes("text-xs font-semibold text-slate-700 mb-1")
@@ -479,8 +536,8 @@ def forgot_password_page() -> None:
     setup_page_shell()
     state = {"sent_email": ""}
 
-    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-4 py-6"):
-        with ui.card().classes("glass-card w-full max-w-sm p-7 rounded-3xl"):
+    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-3 sm:px-4 py-4 sm:py-6"):
+        with ui.card().classes("glass-card w-full max-w-sm p-6 sm:p-7 rounded-3xl"):
             render_card_top("Reset your password", "We'll send a 4-digit verification code to your email")
 
             ui.label("Account email address").classes("text-xs font-semibold text-slate-700 mb-1")
@@ -591,8 +648,8 @@ def reset_password_page(email: str = "") -> None:
     setup_page_shell()
     target_email = email.strip().lower()
 
-    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-4 py-6"):
-        with ui.card().classes("glass-card w-full max-w-sm p-7 rounded-3xl"):
+    with ui.column().classes("relative z-10 w-full items-center justify-center flex-grow px-3 sm:px-4 py-4 sm:py-6"):
+        with ui.card().classes("glass-card w-full max-w-sm p-6 sm:p-7 rounded-3xl"):
             render_card_top("Create new password", "Choose a strong password for your account")
 
             if target_email:
